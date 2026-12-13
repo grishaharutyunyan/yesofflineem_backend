@@ -160,6 +160,11 @@ export class OrdersService {
     if (event.status !== EventStatus.ACTIVE) {
       throw new BadRequestException('This event is not open for booking');
     }
+    // Event times are naive Yerevan local time; sv-SE yields "YYYY-MM-DD HH:mm:ss", which sorts as text.
+    const nowYerevan = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Yerevan' });
+    if (nowYerevan >= event.dates.start) {
+      throw new BadRequestException('Booking is closed: this event has already started');
+    }
     const spotsLeft = event.maxCapacity - event.bookedCount;
     if (dto.guests > spotsLeft) {
       throw new BadRequestException('Not enough spots left for this event');
